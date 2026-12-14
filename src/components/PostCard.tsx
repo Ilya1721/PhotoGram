@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { FeedPost } from "@/lib/feed";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 
@@ -79,7 +80,7 @@ export function PostCard({
 
   async function copyPostLink() {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/?post=${post.id}`);
+      await navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`);
       setMenuOpen(false);
       onFeedback("Post link copied.");
     } catch (error) {
@@ -93,14 +94,16 @@ export function PostCard({
   return (
     <article className="post-card">
       <header className="post-header">
-        <ProfileAvatar
-          name={`${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() || username}
-          imageUrl={profile?.avatar_url}
-        />
-        <div className="post-author">
-          <strong>{username}</strong>
-          <time dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
-        </div>
+        <Link className="post-user-link" href={`/profile/${encodeURIComponent(username)}`}>
+          <ProfileAvatar
+            name={`${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() || username}
+            imageUrl={profile?.avatar_url}
+          />
+          <span className="post-author">
+            <strong>{username}</strong>
+            <time dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
+          </span>
+        </Link>
         <div className="post-menu-wrap">
           <button
             className="icon-button post-menu-trigger"
@@ -133,14 +136,20 @@ export function PostCard({
         </div>
       </header>
 
-      <Image
-        className="post-image"
-        src={imageUrl}
-        alt={post.caption || `Photo by ${username}`}
-        width={620}
-        height={500}
-        unoptimized
-      />
+      <Link
+        className="post-image-link"
+        href={`/post/${encodeURIComponent(post.id)}`}
+        aria-label={`View ${username}'s post`}
+      >
+        <Image
+          className="post-image"
+          src={imageUrl}
+          alt={post.caption || `Photo by ${username}`}
+          width={620}
+          height={500}
+          unoptimized
+        />
+      </Link>
 
       <div className="post-content">
         <div className="post-actions">

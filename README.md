@@ -1,6 +1,6 @@
 # PhotoGram
 
-A photo-sharing web app built with Next.js, TypeScript, and Supabase. It includes email/password authentication, a public photo feed, image uploads, likes, and comments.
+A photo-sharing web app built with Next.js, TypeScript, and Supabase. It includes email/password authentication, a public photo feed, image uploads, likes, comments, public profiles with free subscriptions, and real-time direct messages.
 
 ## Run locally
 
@@ -8,7 +8,7 @@ A photo-sharing web app built with Next.js, TypeScript, and Supabase. It include
 2. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable key.
 3. Run `npm run dev` and open `http://localhost:3000`.
 
-The database schema, Storage policies, and function permissions are managed in `supabase/migrations/` and applied to the configured PhotoGram Supabase project.
+The database schema, Row Level Security policies, Storage policies, and function permissions are managed in `supabase/migrations/` and applied to the configured PhotoGram Supabase project. Conversation data is only visible to its participants, and message inserts are restricted to the authenticated sender.
 
 For email confirmation and password recovery links, add the local app URL and the Vercel deployment URL to the Supabase project's allowed Auth redirect URLs.
 

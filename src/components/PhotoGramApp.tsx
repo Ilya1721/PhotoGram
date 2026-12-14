@@ -1,41 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { AuthDialog, type AuthMode } from "@/components/AuthDialog";
 import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { PostCard } from "@/components/PostCard";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { usePhotoGram } from "@/components/PhotoGramShell";
 import { createFeedQuery, type FeedPost } from "@/lib/feed";
-import { getSupabaseClient } from "@/lib/supabase";
-
-type Profile = {
-  id: string;
-  username: string;
-  first_name: string;
-  last_name: string;
-  avatar_url: string | null;
-};
 
 export function PhotoGramApp() {
-  const client = useMemo(() => getSupabaseClient(), []);
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const { client, user, profile, setAuthMode, notify, displayName, username } = usePhotoGram();
   const [posts, setPosts] = useState<FeedPost[] | null>(null);
   const [feedError, setFeedError] = useState("");
-  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [openComments, setOpenComments] = useState<string | null>(null);
-  const [toast, setToast] = useState("");
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const notify = useCallback((message: string) => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast(message);
-    toastTimer.current = setTimeout(() => setToast(""), 5000);
-  }, []);
 
   const loadFeed = useCallback(async () => {
     if (!client) return false;
@@ -52,35 +30,6 @@ export function PhotoGramApp() {
       setPosts([]);
       return false;
     }
-  }, [client, notify]);
-
-  useEffect(() => {
-    if (!client) return;
-
-    let active = true;
-    const subscription = client.auth.onAuthStateChange((event, session) => {
-      setProfile(null);
-      setUser(session?.user ?? null);
-      if (event === "PASSWORD_RECOVERY") setAuthMode("update-password");
-    }).data.subscription;
-
-    void client.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) {
-        notify(error.message);
-        return;
-      }
-      setUser(data.session?.user ?? null);
-      if (window.location.hash.includes("type=recovery")) {
-        setAuthMode("update-password");
-      }
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    };
   }, [client, notify]);
 
   useEffect(() => {
@@ -112,31 +61,6 @@ export function PhotoGramApp() {
     };
   }, [client, notify, user?.id]);
 
-  useEffect(() => {
-    if (!client || !user) {
-      return;
-    }
-
-    let active = true;
-    void client
-      .from("profiles")
-      .select("id, username, first_name, last_name, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          notify(error.message);
-          return;
-        }
-        setProfile(data);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [client, notify, user]);
-
   const currentProfile = profile?.id === user?.id ? profile : null;
 
   useEffect(() => {
@@ -149,7 +73,7 @@ export function PhotoGramApp() {
 
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
+  }, [setAuthMode]);
 
   async function handleLike(post: FeedPost) {
     if (!client) return;
@@ -209,70 +133,8 @@ export function PhotoGramApp() {
     await loadFeed();
   }
 
-  async function handleSignOut() {
-    if (!client) return;
-    const { error } = await client.auth.signOut();
-    if (error) {
-      notify(error.message);
-      return;
-    }
-    setProfile(null);
-    notify("You’re signed out.");
-  }
-
-  const displayName = profile
-    ? `${profile.first_name} ${profile.last_name}`
-    : user?.user_metadata?.first_name
-      ? `${user.user_metadata.first_name} ${user.user_metadata.last_name ?? ""}`.trim()
-      : user?.email ?? "Your account";
-  const username = profile?.username ?? user?.email?.split("@")[0] ?? "your account";
-
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <Link className="brand" href="/" aria-label="PhotoGram home">
-            <span className="brand-mark">
-              <Image src="/images/sparkle.svg" alt="" width={20} height={20} />
-            </span>
-            <span>PhotoGram</span>
-          </Link>
-          <nav className="topbar-actions" aria-label="Account">
-            {user ? (
-              <>
-                <span className="topbar-user">
-                  <ProfileAvatar
-                    name={displayName}
-                    imageUrl={currentProfile?.avatar_url}
-                  />
-                  <span>{username}</span>
-                </span>
-                <button className="text-button" type="button" onClick={handleSignOut}>
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className="text-button signin-link"
-                  type="button"
-                  onClick={() => setAuthMode("signin")}
-                >
-                  Sign in
-                </button>
-                <button
-                  className="button button-primary signup-link"
-                  type="button"
-                  onClick={() => setAuthMode("signup")}
-                >
-                  Sign up
-                </button>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
-
+    <>
       <div className="feed-layout">
         <section className="feed-column" aria-labelledby="feed-title">
           <div className="feed-heading">
@@ -398,20 +260,6 @@ export function PhotoGramApp() {
         </aside>
       </div>
 
-      {authMode && client && (
-        <AuthDialog
-          client={client}
-          mode={authMode}
-          initialEmail={user?.email ?? ""}
-          onClose={() => setAuthMode(null)}
-          onModeChange={setAuthMode}
-          onSuccess={() => {
-            setAuthMode(null);
-            notify("Welcome to PhotoGram.");
-          }}
-        />
-      )}
-
       {createPostOpen && client && user && (
         <CreatePostDialog
           client={client}
@@ -424,14 +272,6 @@ export function PhotoGramApp() {
         />
       )}
 
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-          <button type="button" aria-label="Dismiss notification" onClick={() => setToast("")}>
-            ×
-          </button>
-        </div>
-      )}
-    </main>
+    </>
   );
 }
