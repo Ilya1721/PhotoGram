@@ -2,18 +2,24 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { PostCard } from "@/components/PostCard";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { FindPeopleDialog } from "@/components/FindPeopleDialog";
+import { EditProfileDialog } from "@/components/EditProfileDialog";
 import { usePhotoGram } from "@/components/PhotoGramShell";
 import { createFeedQuery, type FeedPost } from "@/lib/feed";
 
 export function PhotoGramApp() {
-  const { client, user, profile, setAuthMode, notify, displayName, username } = usePhotoGram();
+  const { client, user, profile, setAuthMode, notify, displayName, username, refreshProfile } = usePhotoGram();
+  const router = useRouter();
   const [posts, setPosts] = useState<FeedPost[] | null>(null);
   const [feedError, setFeedError] = useState("");
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [openComments, setOpenComments] = useState<string | null>(null);
+  const [findPeopleOpen, setFindPeopleOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   const loadFeed = useCallback(async () => {
     if (!client) return false;
@@ -68,6 +74,8 @@ export function PhotoGramApp() {
       if (event.key === "Escape") {
         setAuthMode(null);
         setCreatePostOpen(false);
+        setFindPeopleOpen(false);
+        setEditProfileOpen(false);
       }
     }
 
@@ -136,6 +144,52 @@ export function PhotoGramApp() {
   return (
     <>
       <div className="feed-layout">
+        <aside className="feed-shortcuts" aria-label="PhotoGram shortcuts">
+          <button
+            className="feed-shortcut"
+            type="button"
+            onClick={() => {
+              if (!user) setAuthMode("signin");
+              else setCreatePostOpen(true);
+            }}
+          >
+            <Image src="/images/plus.svg" alt="" width={20} height={20} />
+            <span>Create post</span>
+          </button>
+          <button
+            className="feed-shortcut"
+            type="button"
+            onClick={() => {
+              if (!user) setAuthMode("signin");
+              else router.push("/messages");
+            }}
+          >
+            <span className="feed-shortcut-symbol">◯</span>
+            <span>Messages</span>
+          </button>
+          <button
+            className="feed-shortcut"
+            type="button"
+            onClick={() => {
+              if (!user) setAuthMode("signin");
+              else setFindPeopleOpen(true);
+            }}
+          >
+            <span className="feed-shortcut-symbol">⌕</span>
+            <span>Find people</span>
+          </button>
+          <button
+            className="feed-shortcut"
+            type="button"
+            onClick={() => {
+              if (!user) setAuthMode("signin");
+              else setEditProfileOpen(true);
+            }}
+          >
+            <span className="feed-shortcut-symbol">⚙</span>
+            <span>Edit profile</span>
+          </button>
+        </aside>
         <section className="feed-column" aria-labelledby="feed-title">
           <div className="feed-heading">
             <div>
@@ -268,6 +322,25 @@ export function PhotoGramApp() {
           onPublished={async () => {
             setCreatePostOpen(false);
             if (await loadFeed()) notify("Your photo is now in the feed.");
+          }}
+        />
+      )}
+      {findPeopleOpen && client && (
+        <FindPeopleDialog
+          client={client}
+          currentUserId={user?.id ?? null}
+          onClose={() => setFindPeopleOpen(false)}
+        />
+      )}
+      {editProfileOpen && client && user && profile && (
+        <EditProfileDialog
+          client={client}
+          user={user}
+          profile={profile}
+          onClose={() => setEditProfileOpen(false)}
+          onSaved={async () => {
+            await loadFeed();
+            await refreshProfile();
           }}
         />
       )}

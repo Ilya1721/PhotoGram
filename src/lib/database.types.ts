@@ -227,26 +227,47 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          city: string | null;
           created_at: string;
+          country: string | null;
+          date_of_birth: string | null;
           first_name: string;
+          gender: string | null;
           id: string;
+          interests: string[];
           last_name: string;
+          region: string | null;
+          relationship_status: string | null;
           username: string;
         };
         Insert: {
           avatar_url?: string | null;
+          city?: string | null;
           created_at?: string;
+          country?: string | null;
+          date_of_birth?: string | null;
           first_name: string;
+          gender?: string | null;
           id: string;
+          interests?: string[];
           last_name: string;
+          region?: string | null;
+          relationship_status?: string | null;
           username: string;
         };
         Update: {
           avatar_url?: string | null;
+          city?: string | null;
           created_at?: string;
+          country?: string | null;
+          date_of_birth?: string | null;
           first_name?: string;
+          gender?: string | null;
           id?: string;
+          interests?: string[];
           last_name?: string;
+          region?: string | null;
+          relationship_status?: string | null;
           username?: string;
         };
         Relationships: [];

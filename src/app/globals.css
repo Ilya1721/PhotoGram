@@ -214,13 +214,53 @@ button:disabled {
 
 .feed-layout {
   display: grid;
-  width: 940px;
-  grid-template-columns: minmax(0, 620px) 276px;
+  width: 1200px;
+  grid-template-columns: 192px minmax(0, 620px) 276px;
   align-items: start;
-  gap: 44px;
-  margin-top: 36px;
-  margin-left: max(24px, calc((100vw - 720px) / 2));
+  gap: 36px;
+  margin: 36px auto 0;
   padding-bottom: 64px;
+}
+
+.feed-shortcuts {
+  display: grid;
+  gap: 12px;
+  margin-top: 80px;
+}
+
+.feed-shortcut {
+  display: flex;
+  width: 192px;
+  height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+}
+
+.feed-shortcut:hover {
+  background: #efeff9;
+  color: var(--accent);
+}
+
+.feed-shortcut img {
+  width: 20px;
+  height: 20px;
+}
+
+.feed-shortcut-symbol {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .feed-column {
@@ -948,6 +988,270 @@ button:disabled {
 
 .create-dialog-actions .button {
   min-width: 112px;
+}
+
+.edit-profile-dialog {
+  width: min(760px, 100%);
+  padding: 28px 32px 24px;
+}
+
+.profile-edit-form {
+  margin-top: 22px;
+}
+
+.profile-edit-grid,
+.find-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.profile-edit-grid .field,
+.find-grid .field {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-edit-grid .field input,
+.profile-edit-grid .field select,
+.find-grid .field input,
+.find-grid .field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e5e6f0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.profile-edit-grid .field select,
+.find-grid .field select {
+  appearance: auto;
+}
+
+.interest-picker,
+.relationship-picker,
+.password-edit {
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.interest-picker legend,
+.relationship-picker legend,
+.password-edit legend {
+  margin-bottom: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.interest-picker legend span,
+.password-edit legend span,
+.avatar-edit-copy strong span {
+  margin-left: 5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.interest-picker > div,
+.relationship-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interest-chip,
+.relationship-option {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e5e6f0;
+  border-radius: 15px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.interest-chip.is-selected,
+.relationship-option.is-selected {
+  border-color: #cbc9f4;
+  color: #4849ad;
+  background: #f1f0ff;
+}
+
+.avatar-edit-row {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.avatar-edit-preview {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-edit-placeholder {
+  display: grid;
+  place-items: center;
+  background: #e7e7fb;
+  color: #41448f;
+  font-weight: 700;
+}
+
+.avatar-edit-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.avatar-edit-copy small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.avatar-change-button {
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.password-edit {
+  padding-top: 4px;
+}
+
+.password-edit legend {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.password-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-edit-actions,
+.find-people-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-edit-actions .button {
+  height: 42px;
+}
+
+.find-people-dialog {
+  width: min(608px, 100%);
+  padding: 28px;
+}
+
+.find-people-form {
+  margin-top: 18px;
+}
+
+.find-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.relationship-picker > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 22px;
+  background: #f7f8fd;
+}
+
+.relationship-option {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+
+.relationship-option.is-selected {
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(31 35 63 / 8%);
+}
+
+.find-people-actions .button {
+  height: 44px;
+}
+
+.find-people-actions .button:first-child {
+  margin-right: auto;
+}
+
+.dialog-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.find-results {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.find-result {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 140px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.find-result > div {
+  display: grid;
+  gap: 4px;
+}
+
+.find-result > div > a {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.find-result > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.result-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.result-interests span {
+  padding: 5px 9px;
+  border-radius: 12px;
+  background: #f2f2fa;
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.edit-search-button {
+  justify-self: end;
   height: 48px;
 }
 
@@ -1561,6 +1865,10 @@ button:disabled {
     margin: 36px auto 0;
   }
 
+  .feed-shortcuts {
+    display: none;
+  }
+
   .account-sidebar {
     display: none;
   }
@@ -1794,6 +2102,34 @@ button:disabled {
     padding: 0 12px;
   }
 }
+
+  .edit-profile-dialog,
+  .find-people-dialog {
+    padding: 24px 18px 20px;
+  }
+
+  .profile-edit-grid,
+  .find-grid,
+  .password-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .find-result {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .find-result .button {
+    grid-column: 1 / -1;
+  }
+
+  .avatar-edit-row {
+    align-items: flex-start;
+  }
+
+  .avatar-change-button {
+    min-height: 38px;
+    padding: 0 10px;
+  }
 
 @media (max-width: 380px) {
   .topbar-user > span:last-child {

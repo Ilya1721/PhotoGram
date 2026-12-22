@@ -44,7 +44,7 @@ export function ProfilePage({ username }: ProfilePageProps) {
     setLoadError("");
     const profileResult = await client
       .from("profiles")
-      .select("id, username, first_name, last_name, avatar_url, created_at")
+      .select("id, username, first_name, last_name, avatar_url, created_at, date_of_birth, country, region, city, gender, relationship_status, interests")
       .eq("username", username)
       .maybeSingle();
 

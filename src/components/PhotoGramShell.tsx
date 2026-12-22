@@ -16,6 +16,13 @@ export type Profile = {
   first_name: string;
   last_name: string;
   avatar_url: string | null;
+  date_of_birth: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  gender: string | null;
+  relationship_status: string | null;
+  interests: string[];
 };
 
 type PhotoGramContextValue = {
@@ -28,6 +35,7 @@ type PhotoGramContextValue = {
   displayName: string;
   username: string;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 };
 
 const PhotoGramContext = createContext<PhotoGramContextValue | null>(null);
@@ -87,7 +95,7 @@ export function PhotoGramShell({ children }: { children: ReactNode }) {
     let active = true;
     void client
       .from("profiles")
-      .select("id, username, first_name, last_name, avatar_url")
+      .select("id, username, first_name, last_name, avatar_url, date_of_birth, country, region, city, gender, relationship_status, interests")
       .eq("id", user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -123,6 +131,23 @@ export function PhotoGramShell({ children }: { children: ReactNode }) {
     notify("You’re signed out.");
   }
 
+  const refreshProfile = useCallback(async () => {
+    if (!client || !user) {
+      setProfile(null);
+      return;
+    }
+    const { data, error } = await client
+      .from("profiles")
+      .select("id, username, first_name, last_name, avatar_url, date_of_birth, country, region, city, gender, relationship_status, interests")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (error) {
+      notify(error.message);
+      return;
+    }
+    setProfile(data);
+  }, [client, notify, user]);
+
   const contextValue: PhotoGramContextValue = {
     client,
     user,
@@ -133,6 +158,7 @@ export function PhotoGramShell({ children }: { children: ReactNode }) {
     displayName,
     username,
     signOut,
+    refreshProfile,
   };
 
   return (
