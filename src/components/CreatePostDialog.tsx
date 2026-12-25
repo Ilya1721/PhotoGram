@@ -17,7 +17,6 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export function CreatePostDialog({ client, user, onClose, onPublished }: Props) {
   const [file, setFile] = useState<File | null>(null);
-  const [caption, setCaption] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +80,7 @@ export function CreatePostDialog({ client, user, onClose, onPublished }: Props) 
       const { error: postError } = await client.from("posts").insert({
         user_id: user.id,
         image_path: imagePath,
-        caption: caption.trim(),
+        caption: "",
       });
 
       if (postError) {
@@ -156,17 +155,6 @@ export function CreatePostDialog({ client, user, onClose, onPublished }: Props) 
                 <span className="upload-hint">JPG, PNG or WEBP · up to 20 MB</span>
               </>
             )}
-          </label>
-
-          <label className="field caption-field">
-            <span>Caption</span>
-            <textarea
-              value={caption}
-              onChange={(event) => setCaption(event.target.value)}
-              placeholder="Write a caption…"
-              maxLength={2200}
-              rows={3}
-            />
           </label>
 
           {errorMessage && (

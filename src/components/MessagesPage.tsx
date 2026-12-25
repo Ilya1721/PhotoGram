@@ -33,7 +33,22 @@ function messageTime(value: string) {
   return new Date(value).toLocaleTimeString(undefined, {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   });
+}
+
+function messageDayLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return "TODAY";
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) return "YESTERDAY";
+  return date.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).toUpperCase();
 }
 
 export function MessagesPage({ initialConversationId }: Props) {
@@ -49,6 +64,7 @@ export function MessagesPage({ initialConversationId }: Props) {
   const [loadingConversations, setLoadingConversations] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const currentUserId = useRef(user?.id);
   const currentSelectedId = useRef(selectedId);
@@ -260,6 +276,7 @@ export function MessagesPage({ initialConversationId }: Props) {
 
   function selectConversation(conversationId: string) {
     setSelectedId(conversationId);
+    setConversationMenuOpen(false);
     router.replace(`/messages?conversation=${encodeURIComponent(conversationId)}`, { scroll: false });
   }
 
@@ -338,23 +355,55 @@ export function MessagesPage({ initialConversationId }: Props) {
                     <strong>{recipient.username}</strong>
                     <span>{`${recipient.first_name} ${recipient.last_name}`.trim()}</span>
                   </div>
+                  <div className="message-header-menu">
+                    <button
+                      className="icon-button"
+                      type="button"
+                      aria-label="More conversation options"
+                      aria-expanded={conversationMenuOpen}
+                      onClick={() => setConversationMenuOpen((open) => !open)}
+                    >
+                      <Image src="/images/messages-more.svg" alt="" width={22} height={22} />
+                    </button>
+                    {conversationMenuOpen && (
+                      <div className="message-options-menu">
+                        <Link href={`/profile/${encodeURIComponent(recipient.username)}`}>
+                          View profile
+                        </Link>
+                      </div>
+                    )}
+                  </div>
                 </header>
                 <div className="message-history" aria-live="polite">
                   {loadingMessages && visibleMessages.length === 0 ? (
                     <div className="conversation-list-loading" role="status">Loading messages…</div>
                   ) : visibleMessages.length ? (
-                    visibleMessages.map((message) => {
+                    visibleMessages.map((message, index) => {
+                      const showDayLabel =
+                        index === 0 ||
+                        new Date(message.created_at).toDateString() !==
+                          new Date(visibleMessages[index - 1].created_at).toDateString();
                       const own = message.sender_id === user.id;
                       return (
-                        <article
-                          className={`message-row${own ? " message-row-own" : ""}`}
-                          key={message.id}
-                        >
-                          <div className={`message-bubble${own ? " message-bubble-own" : ""}`}>
-                            {message.content}
-                          </div>
-                          <time dateTime={message.created_at}>{messageTime(message.created_at)}</time>
-                        </article>
+                        <div className="message-entry" key={message.id}>
+                          {showDayLabel && (
+                            <div className="message-day-label">
+                              {messageDayLabel(message.created_at)}
+                            </div>
+                          )}
+                          <article
+                            className={`message-row${own ? " message-row-own" : ""}`}
+                          >
+                            <div className={`message-bubble${own ? " message-bubble-own" : ""}`}>
+                              {message.content}
+                            </div>
+                            <div className="message-row-actions">
+                              <time dateTime={message.created_at}>{messageTime(message.created_at)}</time>
+                              <span>Reply</span>
+                              <span>React</span>
+                            </div>
+                          </article>
+                        </div>
                       );
                     })
                   ) : (

@@ -214,9 +214,9 @@ export function PhotoGramShell({ children }: { children: ReactNode }) {
             initialEmail={user?.email ?? ""}
             onClose={() => setAuthMode(null)}
             onModeChange={setAuthMode}
-            onSuccess={() => {
+            onSuccess={(notice) => {
               setAuthMode(null);
-              notify("Welcome to PhotoGram.");
+              notify(notice ?? "Welcome to PhotoGram.");
             }}
           />
         )}

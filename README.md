@@ -10,6 +10,8 @@ A photo-sharing web app built with Next.js, TypeScript, and Supabase. It include
 
 The database schema, Row Level Security policies, Storage policies, and function permissions are managed in `supabase/migrations/` and applied to the configured PhotoGram Supabase project. Conversation data is only visible to its participants, and message inserts are restricted to the authenticated sender.
 
+The signup flow saves the profile details and interests collected during registration. Apply all migrations, including the latest signup-profile migration, before testing this flow.
+
 For email confirmation and password recovery links, add the local app URL and the Vercel deployment URL to the Supabase project's allowed Auth redirect URLs.
 
 ## Production

@@ -7,6 +7,8 @@ import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { PostCard } from "@/components/PostCard";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { FindPeopleDialog } from "@/components/FindPeopleDialog";
+import { FindPeopleResultsPage } from "@/components/FindPeopleResultsPage";
+import type { FindPeopleFilters, FindPeopleProfile } from "@/components/FindPeopleDialog";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
 import { usePhotoGram } from "@/components/PhotoGramShell";
 import { createFeedQuery, type FeedPost } from "@/lib/feed";
@@ -19,6 +21,10 @@ export function PhotoGramApp() {
   const [createPostOpen, setCreatePostOpen] = useState(false);
   const [openComments, setOpenComments] = useState<string | null>(null);
   const [findPeopleOpen, setFindPeopleOpen] = useState(false);
+  const [findSearch, setFindSearch] = useState<{
+    profiles: FindPeopleProfile[];
+    filters: FindPeopleFilters;
+  } | null>(null);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   const loadFeed = useCallback(async () => {
@@ -143,17 +149,24 @@ export function PhotoGramApp() {
 
   return (
     <>
+      {findSearch && !findPeopleOpen ? (
+        <FindPeopleResultsPage
+          profiles={findSearch.profiles}
+          filters={findSearch.filters}
+          onEditFilters={() => setFindPeopleOpen(true)}
+        />
+      ) : (
       <div className="feed-layout">
         <aside className="feed-shortcuts" aria-label="PhotoGram shortcuts">
           <button
-            className="feed-shortcut"
+            className="feed-shortcut feed-shortcut-primary"
             type="button"
             onClick={() => {
               if (!user) setAuthMode("signin");
               else setCreatePostOpen(true);
             }}
           >
-            <Image src="/images/plus.svg" alt="" width={20} height={20} />
+            <Image src="/images/feed-create.svg" alt="" width={20} height={20} />
             <span>Create post</span>
           </button>
           <button
@@ -164,7 +177,7 @@ export function PhotoGramApp() {
               else router.push("/messages");
             }}
           >
-            <span className="feed-shortcut-symbol">◯</span>
+            <Image src="/images/feed-messages.svg" alt="" width={20} height={20} />
             <span>Messages</span>
           </button>
           <button
@@ -175,7 +188,7 @@ export function PhotoGramApp() {
               else setFindPeopleOpen(true);
             }}
           >
-            <span className="feed-shortcut-symbol">⌕</span>
+            <Image src="/images/feed-find.svg" alt="" width={20} height={20} />
             <span>Find people</span>
           </button>
           <button
@@ -186,7 +199,7 @@ export function PhotoGramApp() {
               else setEditProfileOpen(true);
             }}
           >
-            <span className="feed-shortcut-symbol">⚙</span>
+            <Image src="/images/feed-edit.svg" alt="" width={20} height={20} />
             <span>Edit profile</span>
           </button>
         </aside>
@@ -207,7 +220,7 @@ export function PhotoGramApp() {
                 setCreatePostOpen(true);
               }}
             >
-              <Image src="/images/plus.svg" alt="" width={20} height={20} />
+              <Image src="/images/feed-create.svg" alt="" width={20} height={20} />
               Create post
             </button>
           </div>
@@ -313,6 +326,7 @@ export function PhotoGramApp() {
           </div>
         </aside>
       </div>
+      )}
 
       {createPostOpen && client && user && (
         <CreatePostDialog
@@ -329,7 +343,12 @@ export function PhotoGramApp() {
         <FindPeopleDialog
           client={client}
           currentUserId={user?.id ?? null}
+          initialFilters={findSearch?.filters ?? null}
           onClose={() => setFindPeopleOpen(false)}
+          onResults={(profiles, filters) => {
+            setFindSearch({ profiles, filters });
+            setFindPeopleOpen(false);
+          }}
         />
       )}
       {editProfileOpen && client && user && profile && (

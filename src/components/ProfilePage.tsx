@@ -24,8 +24,6 @@ export function ProfilePage({ username }: ProfilePageProps) {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [followers, setFollowers] = useState(0);
-  const [following, setFollowing] = useState(0);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -62,37 +60,24 @@ export function ProfilePage({ username }: ProfilePageProps) {
     }
 
     const target = profileResult.data;
-    const [postsResult, followersResult, followingResult, subscriptionResult] =
-      await Promise.all([
-        client
-          .from("posts")
-          .select("id, user_id, image_path, caption, created_at")
-          .eq("user_id", target.id)
-          .order("created_at", { ascending: false }),
-        client
-          .from("subscriptions")
-          .select("subscriber_id", { count: "exact", head: true })
-          .eq("creator_id", target.id),
-        client
-          .from("subscriptions")
-          .select("creator_id", { count: "exact", head: true })
-          .eq("subscriber_id", target.id),
-        user
-          ? client
-              .from("subscriptions")
-              .select("creator_id")
-              .eq("subscriber_id", user.id)
-              .eq("creator_id", target.id)
-              .maybeSingle()
-          : Promise.resolve({ data: null, error: null }),
-      ]);
+    const [postsResult, subscriptionResult] = await Promise.all([
+      client
+        .from("posts")
+        .select("id, user_id, image_path, caption, created_at")
+        .eq("user_id", target.id)
+        .order("created_at", { ascending: false }),
+      user
+        ? client
+            .from("subscriptions")
+            .select("creator_id")
+            .eq("subscriber_id", user.id)
+            .eq("creator_id", target.id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+    ]);
 
     if (!isActive()) return;
-    const queryError =
-      postsResult.error ??
-      followersResult.error ??
-      followingResult.error ??
-      subscriptionResult.error;
+    const queryError = postsResult.error ?? subscriptionResult.error;
     if (queryError) {
       setLoadError(queryError.message);
       setLoading(false);
@@ -101,8 +86,6 @@ export function ProfilePage({ username }: ProfilePageProps) {
 
     setProfile(target);
     setPosts(postsResult.data ?? []);
-    setFollowers(followersResult.count ?? 0);
-    setFollowing(followingResult.count ?? 0);
     setIsSubscribed(Boolean(subscriptionResult.data));
     setLoading(false);
   }, [client, user, username]);
@@ -141,7 +124,6 @@ export function ProfilePage({ username }: ProfilePageProps) {
       notify(result.error.message);
     } else {
       setIsSubscribed(!isSubscribed);
-      setFollowers((count) => count + (isSubscribed ? -1 : 1));
     }
     setActionBusy(false);
   }
@@ -210,17 +192,6 @@ export function ProfilePage({ username }: ProfilePageProps) {
             )}
             <h1>{profile.username}</h1>
             <p className="profile-full-name">{fullName}</p>
-            <div className="profile-stats" aria-label="Profile statistics">
-              <span>
-                <strong>{formatCount(posts.length)}</strong> {posts.length === 1 ? "post" : "posts"}
-              </span>
-              <span>
-                <strong>{formatCount(followers)}</strong> {followers === 1 ? "subscriber" : "subscribers"}
-              </span>
-              <span>
-                <strong>{formatCount(following)}</strong> following
-              </span>
-            </div>
             {!isOwnProfile && (
               <div className="profile-actions">
                 <button

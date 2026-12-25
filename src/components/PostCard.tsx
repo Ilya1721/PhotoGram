@@ -112,7 +112,7 @@ export function PostCard({
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <Image src="/images/more.svg" alt="" width={24} height={24} />
+            <Image src="/images/messages-more.svg" alt="" width={24} height={24} />
           </button>
           {menuOpen && (
             <div className="post-menu">
@@ -160,7 +160,7 @@ export function PostCard({
             aria-pressed={isLiked}
             onClick={() => onLike(post)}
           >
-            <Image src="/images/like.svg" alt="" width={25} height={25} />
+            <Image src="/images/feed-like.svg" alt="" width={25} height={25} />
           </button>
           <button
             className="icon-button action-icon"
@@ -169,7 +169,7 @@ export function PostCard({
             aria-expanded={commentsOpen}
             onClick={onToggleComments}
           >
-            <Image src="/images/comment.svg" alt="" width={25} height={25} />
+            <Image src="/images/feed-comment.svg" alt="" width={25} height={25} />
           </button>
         </div>
         <p className="like-count">

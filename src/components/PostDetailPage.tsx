@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePhotoGram } from "@/components/PhotoGramShell";
+import { ProfilePage } from "@/components/ProfilePage";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { createPostDetailQuery, type PostDetail } from "@/lib/feed";
 import { getOrCreateConversation } from "@/lib/social";
@@ -65,6 +65,19 @@ export function PostDetailPage({ postId }: Props) {
       active = false;
     };
   }, [loadPost]);
+
+  const profileUsername = post?.profiles?.username ?? "";
+
+  useEffect(() => {
+    if (!profileUsername) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        router.push(`/profile/${encodeURIComponent(profileUsername)}`);
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [profileUsername, router]);
 
   const imageUrl = useMemo(
     () =>
@@ -141,14 +154,14 @@ export function PostDetailPage({ postId }: Props) {
     }
   }
 
-  return (
+  return loading || loadError || !post ? (
     <main className="post-detail-page">
       {loading ? (
         <div className="feed-loading" role="status">
           <span className="loading-spinner" />
           <span>Loading post…</span>
         </div>
-      ) : loadError || !post ? (
+      ) : (
         <section className="state-card post-detail-state" role="alert">
           <h1>Post unavailable</h1>
           <p>{loadError || "This post could not be found."}</p>
@@ -156,8 +169,18 @@ export function PostDetailPage({ postId }: Props) {
             Back to feed
           </Link>
         </section>
-      ) : (
-        <article className="post-detail-card">
+      )}
+    </main>
+  ) : (
+    <>
+      <ProfilePage username={profileUsername} />
+      <main className="post-detail-overlay">
+        <Link
+          className="post-detail-backdrop"
+          href={`/profile/${encodeURIComponent(profileUsername)}`}
+          aria-label="Close post"
+        />
+        <article className="post-detail-card" role="dialog" aria-modal="true" aria-label="Post details">
           <div className="post-detail-image">
             <Image
               src={imageUrl}
@@ -179,8 +202,8 @@ export function PostDetailPage({ postId }: Props) {
                 </Link>
                 <time dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
               </div>
-              <Link className="post-detail-close" href={`/profile/${encodeURIComponent(post.profiles?.username ?? "")}`} aria-label="Close post">
-                ×
+              <Link className="post-detail-close" href={`/profile/${encodeURIComponent(profileUsername)}`} aria-label="Close post">
+                <Image src="/images/post-detail-close.svg" alt="" width={20} height={20} />
               </Link>
             </header>
 
@@ -227,7 +250,7 @@ export function PostDetailPage({ postId }: Props) {
                   aria-pressed={isLiked}
                   onClick={() => void toggleLike()}
                 >
-                  <Image src="/images/like.svg" alt="" width={25} height={25} />
+                  <Image src="/images/post-detail-like.svg" alt="" width={26} height={26} />
                 </button>
                 {user?.id !== post.user_id && (
                   <button
@@ -236,7 +259,7 @@ export function PostDetailPage({ postId }: Props) {
                     aria-label="Message post author"
                     onClick={() => void messageAuthor()}
                   >
-                    <Send aria-hidden="true" size={22} />
+                    <Image src="/images/post-detail-send.svg" alt="" width={25} height={25} />
                   </button>
                 )}
               </div>
@@ -259,13 +282,13 @@ export function PostDetailPage({ postId }: Props) {
                   type="submit"
                   disabled={!user || !commentText.trim() || busy}
                 >
-                  {busy ? "Posting…" : "Post"}
+                  {busy ? "Publishing…" : "Publish"}
                 </button>
               </form>
             </div>
           </section>
         </article>
-      )}
-    </main>
+      </main>
+    </>
   );
 }

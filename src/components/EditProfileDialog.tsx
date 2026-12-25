@@ -30,13 +30,20 @@ type Props = {
 };
 
 const interestOptions = ["Music", "Video games", "Anime", "Photography", "Travel"];
+const monthOptions = [
+  ["01", "Jan"], ["02", "Feb"], ["03", "Mar"], ["04", "Apr"],
+  ["05", "May"], ["06", "Jun"], ["07", "Jul"], ["08", "Aug"],
+  ["09", "Sep"], ["10", "Oct"], ["11", "Nov"], ["12", "Dec"],
+];
 
 export function EditProfileDialog({ client, user, profile, onClose, onSaved }: Props) {
   const { notify } = usePhotoGram();
   const [username, setUsername] = useState(profile.username);
   const [firstName, setFirstName] = useState(profile.first_name);
   const [lastName, setLastName] = useState(profile.last_name);
-  const [dateOfBirth, setDateOfBirth] = useState(profile.date_of_birth ?? "");
+  const [birthYear, setBirthYear] = useState(profile.date_of_birth?.slice(0, 4) ?? "");
+  const [birthMonth, setBirthMonth] = useState(profile.date_of_birth?.slice(5, 7) ?? "");
+  const [birthDay, setBirthDay] = useState(profile.date_of_birth?.slice(8, 10) ?? "");
   const [country, setCountry] = useState(profile.country ?? "");
   const [region, setRegion] = useState(profile.region ?? "");
   const [city, setCity] = useState(profile.city ?? "");
@@ -89,6 +96,24 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
       notify("First name and last name are required.");
       return;
     }
+    if (birthYear || birthMonth || birthDay) {
+      const year = Number(birthYear);
+      const month = Number(birthMonth);
+      const day = Number(birthDay);
+      const birthDate = new Date(year, month - 1, day);
+      if (
+        !birthYear ||
+        !birthMonth ||
+        !birthDay ||
+        birthDate.getFullYear() !== year ||
+        birthDate.getMonth() !== month - 1 ||
+        birthDate.getDate() !== day ||
+        birthDate > new Date()
+      ) {
+        notify("Please enter a valid date of birth.");
+        return;
+      }
+    }
     if (newPassword || repeatPassword || currentPassword) {
       if (!currentPassword || !newPassword) {
         notify("Enter your current and new password, or leave all password fields blank.");
@@ -106,6 +131,9 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
 
     setBusy(true);
     try {
+      const dateOfBirth = birthYear && birthMonth && birthDay
+        ? `${birthYear}-${birthMonth}-${birthDay}`
+        : null;
       let nextAvatarUrl = profile.avatar_url;
       if (avatarFile) {
         const extension = avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -135,7 +163,7 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           avatar_url: nextAvatarUrl,
-          date_of_birth: dateOfBirth || null,
+          date_of_birth: dateOfBirth,
           country: country.trim() || null,
           region: region.trim() || null,
           city: city.trim() || null,
@@ -162,20 +190,53 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
     }}>
       <section className="dialog edit-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
         <button className="dialog-close" type="button" aria-label="Close" onClick={onClose}>
-          <Image src="/images/close.svg" alt="" width={18} height={18} />
+          <Image src="/images/edit-close.svg" alt="" width={20} height={20} />
         </button>
         <h2 id="edit-profile-title">Edit profile</h2>
         <p className="dialog-subtitle">Update how you appear and what you share on PhotoGram.</p>
         <form className="profile-edit-form" onSubmit={(event) => void save(event)}>
-          <div className="profile-edit-grid">
+          <div className="profile-edit-fields">
+            <div className="profile-edit-row">
             <label className="field">
               <span>Nickname</span>
               <input value={username} onChange={(event) => setUsername(event.target.value)} maxLength={30} />
             </label>
-            <label className="field">
+            <div className="field profile-birth-field">
               <span>Date of birth</span>
-              <input type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} />
-            </label>
+              <div className="profile-birth-date">
+                <span className="profile-select-control">
+                  <select aria-label="Birth year" value={birthYear} onChange={(event) => setBirthYear(event.target.value)}>
+                    <option value="">Year</option>
+                    {Array.from({ length: new Date().getFullYear() - 1899 }, (_, index) => {
+                      const year = new Date().getFullYear() - index;
+                      return <option key={year} value={year}>{year}</option>;
+                    })}
+                  </select>
+                  <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+                </span>
+                <span className="profile-select-control">
+                  <select aria-label="Birth month" value={birthMonth} onChange={(event) => setBirthMonth(event.target.value)}>
+                    <option value="">Month</option>
+                    {monthOptions.map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                  <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+                </span>
+                <span className="profile-select-control">
+                  <select aria-label="Birth day" value={birthDay} onChange={(event) => setBirthDay(event.target.value)}>
+                    <option value="">Day</option>
+                    {Array.from({ length: 31 }, (_, index) => {
+                      const day = String(index + 1).padStart(2, "0");
+                      return <option key={day} value={day}>{Number(day)}</option>;
+                    })}
+                  </select>
+                  <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+                </span>
+              </div>
+            </div>
+            </div>
+            <div className="profile-edit-row">
             <label className="field">
               <span>First name</span>
               <input value={firstName} onChange={(event) => setFirstName(event.target.value)} />
@@ -184,37 +245,57 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
               <span>Last name</span>
               <input value={lastName} onChange={(event) => setLastName(event.target.value)} />
             </label>
+            </div>
+            <div className="profile-edit-row profile-edit-location-row">
             <label className="field">
               <span>Country</span>
-              <input value={country} onChange={(event) => setCountry(event.target.value)} placeholder="United States" />
+              <span className="profile-select-control">
+                <input value={country} onChange={(event) => setCountry(event.target.value)} placeholder="United States" />
+                <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+              </span>
             </label>
             <label className="field">
               <span>Region</span>
-              <input value={region} onChange={(event) => setRegion(event.target.value)} placeholder="California" />
+              <span className="profile-select-control">
+                <input value={region} onChange={(event) => setRegion(event.target.value)} placeholder="California" />
+                <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+              </span>
             </label>
             <label className="field">
               <span>City</span>
-              <input value={city} onChange={(event) => setCity(event.target.value)} placeholder="San Francisco" />
+              <span className="profile-select-control">
+                <input value={city} onChange={(event) => setCity(event.target.value)} placeholder="San Francisco" />
+                <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+              </span>
             </label>
+            </div>
+            <div className="profile-edit-row">
             <label className="field">
               <span>Gender</span>
-              <select value={gender} onChange={(event) => setGender(event.target.value)}>
-                <option value="">Not specified</option>
-                <option>Woman</option>
-                <option>Man</option>
-                <option>Non-binary</option>
-                <option>Prefer not to say</option>
-              </select>
+              <span className="profile-select-control">
+                <select value={gender} onChange={(event) => setGender(event.target.value)}>
+                  <option value="">Not specified</option>
+                  <option>Woman</option>
+                  <option>Man</option>
+                  <option>Non-binary</option>
+                  <option>Prefer not to say</option>
+                </select>
+                <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+              </span>
             </label>
             <label className="field">
               <span>Relationship status</span>
-              <select value={relationship} onChange={(event) => setRelationship(event.target.value)}>
-                <option value="">Not specified</option>
-                <option>Single</option>
-                <option>Taken</option>
-                <option>Private</option>
-              </select>
+              <span className="profile-select-control">
+                <select value={relationship} onChange={(event) => setRelationship(event.target.value)}>
+                  <option value="">Not specified</option>
+                  <option>Single</option>
+                  <option>Taken</option>
+                  <option>Private</option>
+                </select>
+                <Image src="/images/edit-chevron.svg" alt="" width={16} height={16} />
+              </span>
             </label>
+            </div>
           </div>
           <fieldset className="interest-picker">
             <legend>Interests <span>Optional</span></legend>
@@ -227,7 +308,13 @@ export function EditProfileDialog({ client, user, profile, onClose, onSaved }: P
                   key={interest}
                   onClick={() => toggleInterest(interest)}
                 >
-                  {interests.includes(interest) ? "✓ " : "+ "}{interest}
+                  <Image
+                    src={interests.includes(interest) ? "/images/find-check.svg" : "/images/find-plus.svg"}
+                    alt=""
+                    width={14}
+                    height={14}
+                  />
+                  {interest}
                 </button>
               ))}
             </div>
